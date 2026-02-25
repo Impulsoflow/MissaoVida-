@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gerador de Missão de Vida - ImpulsoCoaching</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 30px;
+      background: linear-gradient(135deg, #0288d1, #01579b);
+      color: #333;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #e6f3ff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #4fc3f7;
+    }
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 5px;
+      background: linear-gradient(to right, #4fc3f7, #0288d1);
+    }
+    h1 {
+      text-align: center;
+      font-size: 34px;
+      color: #0288d1;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: 26px;
+      color: #004080;
+      margin: 30px 0 15px;
+      font-weight: 600;
+    }
+    p { margin: 10px 0; font-size: 16px; }
+
+    .instructions {
+      background: #e1f5fe;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      border-left: 6px solid #4fc3f7;
+      font-size: 16px;
+      color: #333;
+    }
+    .instructions strong { color: #000; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      color: #004080;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #4fc3f7;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      background: #f5f5f5;
+      box-sizing: border-box;
+    }
+    .form-group textarea { min-height: 110px; resize: vertical; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: #0288d1;
+      box-shadow: 0 0 8px rgba(2, 136, 209, 0.3);
+      outline: none;
+      background: #e1f5fe;
+    }
+
+    .error {
+      color: #d32f2f;
+      font-size: 14px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .question {
+      background: #f9f9f9;
+      padding: 25px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid #4fc3f7;
+    }
+    .question:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+    .question .q-title {
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+    .helper {
+      font-size: 14px;
+      color: #355;
+      margin-top: 8px;
+      opacity: 0.95;
+    }
+
+    .total-box {
+      text-align: center;
+      margin-top: 26px;
+      padding: 26px;
+      background: #e1f5fe;
+      border-radius: 15px;
+      border: 2px solid #4fc3f7;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    .total-box h2 {
+      color: #0288d1;
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    #mission-output {
+      width: 100%;
+      min-height: 110px;
+      padding: 14px;
+      border: 2px solid #0288d1;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .send-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 26px;
+      background: linear-gradient(45deg, #0288d1, #01579b);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+      box-shadow: 0 5px 15px rgba(2, 136, 209, 0.4);
+      min-width: 220px;
+    }
+    .send-button:hover {
+      background: linear-gradient(45deg, #01579b, #003087);
+      transform: scale(1.04);
+      box-shadow: 0 8px 20px rgba(2, 136, 209, 0.6);
+    }
+    .secondary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 26px;
+      background: #ffffff;
+      color: #01579b;
+      border: 2px solid #4fc3f7;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.3s, background 0.3s;
+      min-width: 220px;
+    }
+    .secondary-button:hover {
+      background: #e1f5fe;
+      transform: scale(1.03);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .signature {
+      font-size: 14px;
+      color: #004080;
+      text-align: center;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .results-hidden { display: none; }
+
+    @media (max-width: 768px) {
+      body { padding: 15px; }
+      .container { padding: 20px; }
+      h1 { font-size: 26px; }
+      h2 { font-size: 22px; }
+      .send-button, .secondary-button { width: 100%; min-width: unset; }
+    }
+
+    @media print {
+      body { background: none; padding: 0; }
+      .container { box-shadow: none; padding: 10px; border: none; }
+      .buttons { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>ImpulsoCoaching</h1>
+    <h1>Gerador de Missão de Vida</h1>
+
+    <form id="mission-form" autocomplete="off">
+      <div class="instructions">
+        <p><strong>Instruções:</strong> Preencha os campos e responda as perguntas com sinceridade. Ao final, clique em <strong>"Gerar Frase Missão"</strong>. Você poderá <strong>ajustar a frase</strong> antes de copiar.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Nome do Cliente *</label>
+        <input type="text" id="name" required />
+        <p id="name-error" class="error">Por favor, preencha o nome.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-mail (opcional)</label>
+        <input type="email" id="email" />
+        <p id="email-error" class="error">Por favor, preencha um e-mail válido.</p>
+      </div>
+
+      <h2>Perguntas</h2>
+      <div id="questions-root"></div>
+
+      <div class="total-box">
+        <h2 id="result-title" class="results-hidden">Frase Missão</h2>
+        <p id="result-text">Responda todas as perguntas e clique em "Gerar Frase Missão".</p>
+
+        <div id="results-section" class="results-hidden">
+          <div class="form-group" style="text-align:left;">
+            <label for="mission-output">Sua Frase Missão (editável)</label>
+            <textarea id="mission-output"></textarea>
+            <div class="helper">Dica: ajuste pequenas palavras para ficar com “cara de certificado”.</div>
+          </div>
+
+          <div class="buttons">
+            <button type="button" class="send-button" id="copy-btn">Copiar Frase</button>
+            <button type="button" class="secondary-button" id="reset-btn">Limpar Respostas</button>
+          </div>
+
+          <p style="margin-top:16px;">ImpulsoCoaching</p>
+          <p class="signature">Rogério Braga</p>
+        </div>
+
+        <div class="buttons" id="main-actions">
+          <button type="button" class="send-button" id="generate-btn">Gerar Frase Missão</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // ========= 1) CONFIGURE SUAS PERGUNTAS AQUI =========
+    // Tipos suportados:
+    // - type: "text" (resposta aberta)
+    // - type: "select" (lista)
+    // Você pode criar quantas quiser, no estilo do seu processo.
+
+    const MISSION_QUESTIONS = [
+      {
+        id: "q1",
+        type: "text",
+        title: "1. Quais são os valores inegociáveis que guiam sua vida?",
+        placeholder: "Ex.: honestidade, família, fé, contribuição, excelência...",
+        helper: "Liste de 3 a 7 valores, do jeito que vier."
+      },
+      {
+        id: "q2",
+        type: "text",
+        title: "2. Que transformação você deseja gerar nas pessoas (ou no mundo) com sua presença?",
+        placeholder: "Ex.: ajudar pessoas a... / inspirar... / desenvolver...",
+        helper: "Se possível, escreva começando com um verbo (ajudar, inspirar, desenvolver...)."
+      },
+      {
+        id: "q3",
+        type: "text",
+        title: "3. Qual é o seu principal talento/força que você reconhece em você?",
+        placeholder: "Ex.: escuta, liderança, criatividade, disciplina, visão estratégica...",
+        helper: "Pode ser 1 força central + 1 ou 2 complementares."
+      },
+      {
+        id: "q4",
+        type: "text",
+        title: "4. Para quem você sente que sua missão é direcionada (público-alvo)?",
+        placeholder: "Ex.: minha família, líderes, jovens, clientes, equipe, comunidade...",
+        helper: "Quanto mais específico, melhor."
+      },
+      {
+        id: "q5",
+        type: "select",
+        title: "5. Tom da frase no certificado",
+        options: [
+          { value: "curta", label: "Curta (1 linha) — impacto" },
+          { value: "media", label: "Média (2–3 linhas) — explicativa" },
+          { value: "mantra", label: "Mantra — emocional e memorável" }
+        ],
+        helper: "Isso só muda o estilo; a essência vem das respostas."
+      }
+    ];
+
+    // ========= 2) UTILITÁRIOS =========
+    function validateEmail(email) {
+      if (!email) return true;
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+    function sanitize(text) {
+      if (text === null || text === undefined) return "";
+      return String(text).replace(/[<>]/g, "").trim();
+    }
+    function capitalizeFirst(s) {
+      s = sanitize(s);
+      if (!s) return "";
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+    function joinAsHumanList(items) {
+      const cleaned = items.map(i => sanitize(i)).filter(Boolean);
+      if (cleaned.length === 0) return "";
+      if (cleaned.length === 1) return cleaned[0];
+      if (cleaned.length === 2) return cleaned[0] + " e " + cleaned[1];
+      return cleaned.slice(0, -1).join(", ") + " e " + cleaned[cleaned.length - 1];
+    }
+    function splitValues(text) {
+      // separa por vírgula, ponto e vírgula, quebra de linha
+      return sanitize(text)
+        .split(/[,;\n]/g)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    // ========= 3) RENDER =========
+    const questionsRoot = document.getElementById("questions-root");
+
+    function renderQuestions() {
+      questionsRoot.innerHTML = "";
+
+      MISSION_QUESTIONS.forEach(q => {
+        const card = document.createElement("div");
+        card.className = "question";
+
+        const title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = q.title;
+        card.appendChild(title);
+
+        const fg = document.createElement("div");
+        fg.className = "form-group";
+
+        if (q.type === "text") {
+          const ta = document.createElement("textarea");
+          ta.id = q.id;
+          ta.placeholder = q.placeholder || "";
+          fg.appendChild(ta);
+        } else if (q.type === "select") {
+          const sel = document.createElement("select");
+          sel.id = q.id;
+          (q.options || []).forEach(opt => {
+            const o = document.createElement("option");
+            o.value = opt.value;
+            o.textContent = opt.label;
+            sel.appendChild(o);
+          });
+          fg.appendChild(sel);
+        }
+
+        const err = document.createElement("p");
+        err.id = q.id + "-error";
+        err.className = "error";
+        err.textContent = "Por favor, responda esta pergunta.";
+        fg.appendChild(err);
+
+        card.appendChild(fg);
+
+        if (q.helper) {
+          const helper = document.createElement("div");
+          helper.className = "helper";
+          helper.textContent = q.helper;
+          card.appendChild(helper);
+        }
+
+        questionsRoot.appendChild(card);
+      });
+    }
+
+    renderQuestions();
+
+    // ========= 4) COLETA / VALIDAÇÃO =========
+    function collectAnswers() {
+      const answers = {};
+      let ok = true;
+
+      // Nome
+      const name = sanitize(document.getElementById("name").value);
+      const email = sanitize(document.getElementById("email").value);
+
+      document.getElementById("name-error").style.display = name ? "none" : "block";
+      document.getElementById("email-error").style.display = validateEmail(email) ? "none" : "block";
+
+      if (!name) ok = false;
+      if (!validateEmail(email)) ok = false;
+
+      answers.name = name;
+      answers.email = email;
+
+      // Perguntas
+      MISSION_QUESTIONS.forEach(q => {
+        const el = document.getElementById(q.id);
+        let value = "";
+
+        if (q.type === "text") value = sanitize(el.value);
+        if (q.type === "select") value = sanitize(el.value);
+
+        answers[q.id] = value;
+
+        const errEl = document.getElementById(q.id + "-error");
+        const isAnswered = (q.type === "select") ? Boolean(value) : Boolean(value && value.length >= 2);
+
+        errEl.style.display = isAnswered ? "none" : "block";
+        if (!isAnswered) ok = false;
+      });
+
+      return { ok, answers };
+    }
+
+    // ========= 5) LÓGICA DA "FRASE MÁGICA" =========
+    // AQUI é onde você ajusta para seguir fielmente o seu critério.
+    // O que fiz abaixo é um template padrão de missão (bem “certificado”):
+    //
+    // Curta: "Minha missão é [verbo + transformação] para [público], guiado por [valores], usando [força]."
+    // Média / Mantra variam o ritmo e intensidade.
+
+    function buildMissionPhrase(a) {
+      const valores = joinAsHumanList(splitValues(a.q1));
+      const transformacao = capitalizeFirst(a.q2);
+      const forca = sanitize(a.q3);
+      const publico = sanitize(a.q4);
+      const tom = sanitize(a.q5);
+
+      // Fallbacks leves (para não quebrar frase se algo vier curto)
+      const valoresTxt = valores ? valores : "meus valores";
+      const publicoTxt = publico ? publico : "as pessoas ao meu redor";
+      const forcaTxt = forca ? forca : "minhas forças";
+      const transformacaoTxt = transformacao ? transformacao : "gerar transformação";
+
+      if (tom === "curta") {
+        return `Minha missão é ${transformacaoTxt} para ${publicoTxt}, guiado por ${valoresTxt}, usando ${forcaTxt}.`;
+      }
+
+      if (tom === "mantra") {
+        return `Eu escolho viver guiado por ${valoresTxt}.\nEu uso ${forcaTxt} para ${transformacaoTxt}.\nMinha missão é servir ${publicoTxt} com presença, propósito e coragem.`;
+      }
+
+      // "media" (padrão)
+      return `Minha missão é ${transformacaoTxt} para ${publicoTxt}.\nFaço isso guiado por ${valoresTxt}, colocando em prática ${forcaTxt} para gerar impacto real e duradouro.`;
+    }
+
+    // ========= 6) UI: GERAR / COPIAR / LIMPAR =========
+    const generateBtn = document.getElementById("generate-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    const resultTitle = document.getElementById("result-title");
+    const resultText = document.getElementById("result-text");
+    const resultsSection = document.getElementById("results-section");
+    const missionOutput = document.getElementById("mission-output");
+
+    generateBtn.addEventListener("click", () => {
+      const { ok, answers } = collectAnswers();
+
+      if (!ok) {
+        resultText.textContent = "Preencha o nome (e e-mail válido, se informado) e responda todas as perguntas.";
+        resultsSection.classList.add("results-hidden");
+        resultTitle.classList.add("results-hidden");
+        return;
+      }
+
+      const phrase = buildMissionPhrase(answers);
+
+      resultTitle.textContent = `${answers.name} — Frase Missão`;
+      resultTitle.classList.remove("results-hidden");
+
+      missionOutput.value = phrase;
+
+      resultText.textContent = "Sua Frase Missão foi criada. Ajuste se quiser e copie com 1 clique.";
+      resultsSection.classList.remove("results-hidden");
+
+      // Scroll suave para resultado
+      setTimeout(() => {
+        resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = sanitize(missionOutput.value);
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        resultText.textContent = "Frase copiada para a área de transferência.";
+      } catch (e) {
+        // fallback antigo
+        missionOutput.select();
+        document.execCommand("copy");
+        resultText.textContent = "Frase copiada para a área de transferência.";
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      document.getElementById("mission-form").reset();
+      resultText.textContent = "Responda todas as perguntas e clique em \"Gerar Frase Missão\".";
+      resultsSection.classList.add("results-hidden");
+      resultTitle.classList.add("results-hidden");
+
+      // esconder erros
+      document.querySelectorAll(".error").forEach(el => el.style.display = "none");
+    });
+
+    // validação ao digitar
+    document.getElementById("name").addEventListener("input", () => {
+      document.getElementById("name-error").style.display =
+        sanitize(document.getElementById("name").value) ? "none" : "block";
+    });
+    document.getElementById("email").addEventListener("input", () => {
+      document.getElementById("email-error").style.display =
+        validateEmail(sanitize(document.getElementById("email").value)) ? "none" : "block";
+    });
+  </script>
+</body>
+</html>
